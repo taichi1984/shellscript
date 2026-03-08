@@ -1,0 +1,7 @@
+#!/bin/bash
+
+
+myarr=(one two three four five)
+unset myarr[2]
+echo ${myarr[*]} 
+
