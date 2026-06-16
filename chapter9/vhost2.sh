@@ -1,0 +1,19 @@
+#!/bin/bash
+WEBDIR=/www/docs
+CONFDIR=/etc/httpd/conf.d
+CONFFILE=$CONFDIR/$1.conf
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TEMPLATE="$SCRIPT_DIR/template.txt"
+[ -d $CONFDIR ] || mkdir -p $CONFDIR
+sed "s/dummy-host.example.com/$1/" $TEMPLATE > $CONFFILE
+mkdir -p $WEBDIR/$1
+echo "New site for $1" > $WEBDIR/$1/index.html
+read -p "Do you want to restrict access to this site? y/n "
+[ ${REPLY^^} = 'N' ] && exit 0
+read -p "Which network should we restrict access to: " NETWORK
+sed -i "/<\/VirtualHost>/i <Directory $WEBDIR > \
+  \n Order allow,deny\
+  \n Allow from 127.0.0.1\
+  \n Allow from $NETWORK\
+  \n</Directory>" $CONFFILE
+
